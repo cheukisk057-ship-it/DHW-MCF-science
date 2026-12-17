@@ -6,8 +6,22 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Spot the AI" />
-  <title>Spot the AI! - Gamebooth Challenge</title>
+  <title>Spot the AI! • Gamebooth Challenge</title>
   <style>
+    :root {
+      --bg-dark: #0b1021;
+      --bg-card: #151d38;
+      --accent: #38bdf8;
+      --accent-pink: #f43f5e;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-purple: #a855f7;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --safe-top: env(safe-area-inset-top, 16px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -22,20 +36,1965 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #0b1021;
-      background-image: radial-gradient(circle at 50% 0%, #1e293b 0%, #0b1021 72%);
-      color: #f8fafc;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #1e293b 0%, var(--bg-dark) 72%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       touch-action: manipulation;
     }
 
-    /* Universal Safari height fallbacks (100% -> 100vh -> 100dvh) */
     #app {
       position: relative;
       width: 100%;
       max-width: 820px;
-      height: 100%;
-      height: 100vh;
       height: 100dvh;
       margin: 0 auto;
       display: flex;
+      flex-direction: column;
+      padding: calc(var(--safe-top) + 10px) 18px calc(var(--safe-bottom) + 14px);
+      overflow: hidden;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .brand-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+    }
+
+    .top-actions { display: flex; gap: 8px; }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.94); }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .screen.active { display: flex; }
+
+    /* START SCREEN */
+    .hero-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+      padding: 10px 6px;
+    }
+
+    .badge-pack {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .hero-title {
+      font-size: clamp(2.3rem, 6.8vw, 3.5rem);
+      font-weight: 900;
+      line-height: 1.06;
+      background: linear-gradient(135deg, #38bdf8 0%, #c084fc 52%, #f43f5e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 24px rgba(168, 85, 247, 0.28));
+    }
+
+    .hero-sub {
+      color: var(--text-muted);
+      font-size: clamp(0.98rem, 2.5vw, 1.16rem);
+      max-width: 540px;
+      line-height: 1.45;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 620px;
+      margin: 4px 0;
+    }
+
+    .rule-card {
+      background: rgba(21, 29, 56, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rule-icon { font-size: 1.75rem; }
+    .rule-title { font-weight: 800; font-size: 0.9rem; }
+    .rule-desc { font-size: 0.77rem; color: var(--text-muted); line-height: 1.3; }
+
+    .level-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 640px;
+    }
+
+    .lvl-chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #38bdf8 0%, #8b5cf6 55%, #ec4899 100%);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 18px 46px;
+      font-size: 1.32rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 12px 32px rgba(139, 92, 246, 0.45);
+      transition: transform 0.14s ease;
+    }
+
+    .primary-btn:active { transform: scale(0.95); }
+
+    .highscore-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 9px 18px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    /* GAME SCREEN HUD */
+    .hud {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .hud-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .level-badge {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.2));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 7px 13px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.94rem;
+    }
+
+    .score-display {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #fde047;
+      background: rgba(253, 224, 71, 0.1);
+      border: 1px solid rgba(253, 224, 71, 0.3);
+      padding: 7px 15px;
+      border-radius: 12px;
+    }
+
+    .timer-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .timer-track {
+      flex: 1;
+      height: 13px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.08s linear, background 0.25s ease;
+    }
+
+    .timer-fill.warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .timer-fill.danger { background: linear-gradient(90deg, #ef4444, #f43f5e); }
+
+    .timer-text {
+      min-width: 58px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 900;
+      font-size: 1.1rem;
+    }
+
+    .timer-text.danger {
+      color: #fb7185;
+      animation: pulseText 0.45s infinite alternate;
+    }
+
+    @keyframes pulseText {
+      from { transform: scale(1); }
+      to { transform: scale(1.12); }
+    }
+
+    .stage-prompt {
+      text-align: center;
+      margin: 8px 0 6px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    /* CAROUSEL INFINITE STAGE */
+    .carousel-shell {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      touch-action: none;
+    }
+
+    .slide-pace-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 4px;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #a855f7);
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .carousel-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      will-change: transform;
+    }
+
+    .slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #090d1a;
+      overflow: hidden;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    .slide-number-chip {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      pointer-events: none;
+    }
+
+    .series-ratio-chip {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(244, 63, 94, 0.22);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      color: #fecdd3;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      pointer-events: none;
+    }
+
+    .tap-hint-chip {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #f8fafc;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      font-size: 1.35rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      transition: transform 0.12s ease;
+    }
+
+    .nav-arrow:active { transform: translateY(-50%) scale(0.9); }
+    .nav-arrow.prev { left: 12px; }
+    .nav-arrow.next { right: 12px; }
+
+    .carousel-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      padding-top: 11px;
+      flex-shrink: 0;
+      width: 100%;
+    }
+
+    .dots {
+      display: flex;
+      gap: 7px;
+      width: 100%;
+      max-width: 520px;
+      justify-content: center;
+    }
+
+    .dot {
+      flex: 1;
+      max-width: 54px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dot.seen { background: rgba(56, 189, 248, 0.38); }
+
+    .dot.active {
+      background: var(--accent);
+      transform: scaleY(1.25);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+    }
+
+    .swipe-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Feedback Banner + Series Reveal Filmstrip */
+    .feedback-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 16px;
+      background: linear-gradient(180deg, rgba(11, 16, 33, 0.2) 0%, rgba(11, 16, 33, 0.85) 65%);
+      z-index: 25;
+    }
+
+    .feedback-overlay.show { display: flex; }
+
+    .feedback-card {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(14px);
+      border-radius: 22px;
+      padding: 16px 18px;
+      text-align: center;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .feedback-card.win { border-color: var(--accent-green); }
+    .feedback-card.lose { border-color: var(--accent-pink); }
+
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .feedback-title { font-size: 1.38rem; font-weight: 900; margin-bottom: 3px; }
+    .feedback-detail { color: #cbd5e1; font-size: 0.9rem; margin-bottom: 10px; }
+
+    .reveal-strip {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      justify-content: center;
+      padding: 4px 2px 12px;
+    }
+
+    .reveal-thumb {
+      flex: 0 0 54px;
+      height: 64px;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      opacity: 0.68;
+      cursor: pointer;
+    }
+
+    .reveal-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .reveal-thumb.is-ai {
+      opacity: 1;
+      border-color: #f43f5e;
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.75);
+      transform: scale(1.07);
+    }
+
+    .reveal-thumb.picked-wrong { opacity: 0.95; border-color: #f59e0b; }
+
+    .reveal-tag {
+      position: absolute;
+      bottom: 0;
+      inset-inline: 0;
+      font-size: 0.58rem;
+      font-weight: 900;
+      padding: 2px 0;
+      background: rgba(15, 23, 42, 0.88);
+      color: #cbd5e1;
+    }
+
+    .reveal-thumb.is-ai .reveal-tag { background: #f43f5e; color: #fff; }
+
+    .next-btn {
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      border: none;
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.05rem;
+      padding: 12px 30px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* RESULTS SCREEN */
+    .results-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      text-align: center;
+      overflow-y: auto;
+      padding: 10px 4px;
+    }
+
+    .score-ring {
+      width: 162px;
+      height: 162px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #38bdf8, #a855f7, #f43f5e, #38bdf8);
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 38px rgba(168, 85, 247, 0.35);
+    }
+
+    .score-ring-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--bg-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .final-pts { font-size: 2.25rem; font-weight: 900; color: #fde047; }
+    .final-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 700; letter-spacing: 0.06em; }
+
+    .breakdown-list {
+      width: 100%;
+      max-width: 500px;
+      background: rgba(21, 29, 56, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .breakdown-row:last-child { border-bottom: none; }
+
+    /* SETUP MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 20, 0.86);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 88dvh;
+      background: #131b34;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    .import-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1.5px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 16px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mode-switch-box {
+      background: rgba(168, 85, 247, 0.1);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .sec-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .sec-btn.accent {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: transparent;
+    }
+
+    .sec-btn.active-mode {
+      background: #a855f7;
+      color: #fff;
+      border-color: #c084fc;
+    }
+
+    .sec-btn.danger {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+    }
+
+    .img-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 12px;
+    }
+
+    .img-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .img-card img {
+      width: 100%;
+      height: 102px;
+      object-fit: cover;
+      background: #090d1a;
+    }
+
+    .img-card-controls {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .img-name {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tag-row { display: flex; gap: 4px; align-items: center; }
+
+    .type-toggle {
+      flex: 1;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .type-toggle.ai {
+      background: rgba(244, 63, 94, 0.25);
+      color: #fda4af;
+      border: 1px solid #f43f5e;
+    }
+
+    .type-toggle.real {
+      background: rgba(16, 185, 129, 0.25);
+      color: #6ee7b7;
+      border: 1px solid #10b981;
+    }
+
+    .lvl-select {
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .del-mini {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 0 4px;
+    }
+
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>
+
+  <div id="app">
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="brand-pill">🕵️‍♂️ SPOT THE AI</div>
+      <div class="top-actions">
+        <button class="icon-btn" id="musicBtn" onclick="toggleMusic()">🎵 Music: ON</button>
+        <button class="icon-btn" id="setupBtn" onclick="openSetup()">⚙️ Setup</button>
+      </div>
+    </div>
+
+    <!-- 1. START SCREEN -->
+    <div class="screen active" id="startScreen">
+      <div class="hero-wrap">
+        <div class="badge-pack" id="packStatusBadge">🔄 Scanning GitHub repo images/...</div>
+        <h1 class="hero-title">1 AI Hidden in a<br/>Series of Real Photos!</h1>
+        <p class="hero-sub">
+          Swipe infinitely through a <strong>growing series of Real images</strong> each level. Spot and <strong>tap the single AI fake</strong> before time runs out!
+        </p>
+
+        <div class="rules-grid">
+          <div class="rule-card">
+            <div class="rule-icon">♾️</div>
+            <div class="rule-title">Infinite Swipe</div>
+            <div class="rule-desc">Last image loops seamlessly back to the first</div>
+          </div>
+          <div class="rule-card">
+            <div class="rule-icon">👆</div>
+            <div class="rule-title">Spot the 1 AI</div>
+            <div class="rule-desc">Only ONE image in the series is AI-made</div>
+          </div>
+          <div class="rule-card">
+            <div class="rule-icon">⏱️</div>
+            <div class="rule-title">5 Levels</div>
+            <div class="rule-desc">More real photos &amp; tighter clock each level</div>
+          </div>
+        </div>
+
+        <div class="level-pills" id="startLevelPills"></div>
+
+        <button class="primary-btn" onclick="startGame()">▶ START SERIES</button>
+
+        <div class="highscore-box" id="highScoreBox">🏆 Booth High Score: 0 pts</div>
+      </div>
+    </div>
+
+    <!-- 2. GAMEPLAY SCREEN -->
+    <div class="screen" id="gameScreen">
+      <div class="hud">
+        <div class="hud-stats">
+          <div class="level-badge" id="levelLabel">Level 1 / 5</div>
+          <div class="score-display" id="scoreLabel">0 PTS</div>
+        </div>
+        <div class="timer-row">
+          <div class="timer-track">
+            <div class="timer-fill" id="timerFill"></div>
+          </div>
+          <div class="timer-text" id="timerText">45.0s</div>
+        </div>
+      </div>
+
+      <div class="stage-prompt" id="stagePromptText">♾️ Infinite swipe series • 👆 Tap the AI fake!</div>
+
+      <div class="carousel-shell" id="carouselShell">
+        <div class="slide-pace-bar" id="slidePaceBar"></div>
+        <div class="carousel-track" id="carouselTrack"></div>
+
+        <button class="nav-arrow prev" id="prevBtn" onclick="stepSlide(-1)">‹</button>
+        <button class="nav-arrow next" id="nextBtn" onclick="stepSlide(1)">›</button>
+
+        <!-- Round Result Overlay + Series Filmstrip -->
+        <div class="feedback-overlay" id="feedbackOverlay">
+          <div class="feedback-card" id="feedbackCard">
+            <div class="feedback-title" id="feedbackTitle">Spot On!</div>
+            <div class="feedback-detail" id="feedbackDetail">+185 pts</div>
+            <div class="reveal-strip" id="revealStrip"></div>
+            <button class="next-btn" id="nextRoundBtn" onclick="nextLevel()">Next Level →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="carousel-footer">
+        <div class="dots" id="dotsContainer"></div>
+        <div class="swipe-sub" id="slideCounterText">Photo 1 of 4 • Infinite Loop</div>
+      </div>
+    </div>
+
+    <!-- 3. RESULTS SCREEN -->
+    <div class="screen" id="resultScreen">
+      <div class="results-wrap">
+        <div class="badge-pack" id="rankBadge">🕵️ AI Detective Rank</div>
+        <h2 class="hero-title" style="font-size:2.25rem;" id="resultHeadline">Series Complete!</h2>
+
+        <div class="score-ring">
+          <div class="score-ring-inner">
+            <div class="final-pts" id="finalScoreVal">0</div>
+            <div class="final-label">TOTAL POINTS</div>
+          </div>
+        </div>
+
+        <div class="breakdown-list" id="breakdownList"></div>
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:6px;">
+          <button class="primary-btn" onclick="startGame()">🔄 PLAY AGAIN</button>
+          <button class="sec-btn" onclick="showScreen('startScreen')">🏠 Home</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOOTH TEACHER SETUP MODAL -->
+  <div class="modal-backdrop" id="setupModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="font-size:1.1rem; font-weight:900;">⚙️ GitHub Repo &amp; Booth Settings</h3>
+        <button class="sec-btn" onclick="closeSetup()">✕ Done</button>
+      </div>
+      <div class="modal-body">
+        <!-- GitHub Repo Sync Box -->
+        <div class="import-box">
+          <div style="font-weight:800; font-size:0.94rem;">🐙 GitHub Pages Repo Folder (<code>./images/</code>)</div>
+          <p style="font-size:0.81rem; color:#cbd5e1; line-height:1.42;" id="repoStatusNote">
+            Auto-scans <code>images/</code> (and subfolders like <code>images/ai/</code> &amp; <code>images/real/</code>). If you flipped tags below, export <code>manifest.json</code> and commit it into <code>images/manifest.json</code> so every iPad shares your exact tags!
+          </p>
+          <div class="btn-row">
+            <button class="sec-btn accent" onclick="syncGitHubRepo(true)">🔄 Re-Sync Repo Folder</button>
+            <button class="sec-btn" onclick="exportManifestJSON()">⬇️ Export manifest.json</button>
+            <label class="sec-btn">
+              🖼️ + Local Images
+              <input type="file" multiple accept="image/*" style="display:none" onchange="handleFilesSelected(this.files)" />
+            </label>
+            <button class="sec-btn" onclick="resetHighScore()">🏆 Reset High Score</button>
+          </div>
+        </div>
+
+        <!-- Timer & Playback Controls -->
+        <div class="mode-switch-box">
+          <div style="font-weight:800; font-size:0.92rem;">⏱️ Time Allowed Multiplier</div>
+          <div class="btn-row">
+            <button class="sec-btn active-mode" id="timeMult1" onclick="setTimeMultiplier(1)">
+              Standard (45s → 18s)
+            </button>
+            <button class="sec-btn" id="timeMult15" onclick="setTimeMultiplier(1.5)">
+              Relaxed 1.5× (68s → 27s)
+            </button>
+            <button class="sec-btn" id="timeMult2" onclick="setTimeMultiplier(2)">
+              Marathon 2× (90s → 36s)
+            </button>
+          </div>
+
+          <div style="font-weight:800; font-size:0.92rem; margin-top:4px;">♾️ Series Playback Mode</div>
+          <div class="btn-row">
+            <button class="sec-btn active-mode" id="modeCarouselBtn" onclick="setPlayMode('carousel')">
+              ♾️ Infinite Swipe + Auto-Advance
+            </button>
+            <button class="sec-btn" id="modeStreamBtn" onclick="setPlayMode('stream')">
+              ⚡ Infinite Forward Reflex Stream
+            </button>
+          </div>
+        </div>
+
+        <div style="font-weight:800; font-size:0.9rem;" id="poolSummaryText">
+          Loaded Images: 0 total (0 🤖 AI, 0 📷 Real)
+        </div>
+
+        <div class="img-grid" id="setupImgGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       0. GITHUB REPOSITORY CONFIGURATION
+          Works automatically on https://<username>.github.io/<repo>/
+          when your photos are inside the "images" folder!
+       ========================================================= */
+    const REPO_CONFIG = {
+      imageFolder: "images",   // Folder name inside your GitHub repository
+      githubOwner: "",         // Leave "" to auto-detect from *.github.io (or set "your-username")
+      githubRepo: "",          // Leave "" to auto-detect from URL path (or set "your-repo-name")
+      bgmPath: "",             // Optional repo audio file e.g. "./images/bgm.mp3" ("" = built-in synth soundtrack)
+
+      // Optional manual list (only needed if using a custom domain without images/manifest.json):
+      manualImages: [
+        // { path: "images/ai/sample1.jpg", isAI: true, level: 1 },
+        // { path: "images/real/photo1.jpg", isAI: false, level: 0 }
+      ]
+    };
+
+    /* =========================================================
+       1. 5-LEVEL CONFIGURATION (Increased Time Allowed + Infinite Loop)
+       ========================================================= */
+    const LEVELS = [
+      { level: 1, title: "Level 1 • Warm-Up",        seriesCount: 4, baseTime: 45, slideInterval: 4.5, basePoints: 100, bpm: 116 },
+      { level: 2, title: "Level 2 • Getting Tricky",  seriesCount: 5, baseTime: 38, slideInterval: 4.0, basePoints: 150, bpm: 123 },
+      { level: 3, title: "Level 3 • Sharp Eyes",      seriesCount: 6, baseTime: 30, slideInterval: 3.4, basePoints: 200, bpm: 130 },
+      { level: 4, title: "Level 4 • Expert Mode",     seriesCount: 7, baseTime: 24, slideInterval: 2.8, basePoints: 250, bpm: 137 },
+      { level: 5, title: "Level 5 • Mastermind",      seriesCount: 8, baseTime: 18, slideInterval: 2.2, basePoints: 300, bpm: 145 }
+    ];
+
+    let playMode = localStorage.getItem("spotAI_playMode") || "carousel";
+    let timeMultiplier = parseFloat(localStorage.getItem("spotAI_timeMult") || "1");
+
+    function getLevelTime(cfg) {
+      return Math.round(cfg.baseTime * timeMultiplier);
+    }
+
+    function setTimeMultiplier(mult) {
+      timeMultiplier = mult;
+      localStorage.setItem("spotAI_timeMult", String(mult));
+      document.getElementById("timeMult1").classList.toggle("active-mode", mult === 1);
+      document.getElementById("timeMult15").classList.toggle("active-mode", mult === 1.5);
+      document.getElementById("timeMult2").classList.toggle("active-mode", mult === 2);
+      renderStartLevelPills();
+    }
+
+    function renderStartLevelPills() {
+      const wrap = document.getElementById("startLevelPills");
+      if (!wrap) return;
+      wrap.innerHTML = LEVELS.map(cfg =>
+        `<span class="lvl-chip">Lv ${cfg.level} • ${cfg.seriesCount} Pics (${getLevelTime(cfg)}s)</span>`
+      ).join("");
+    }
+
+    function setPlayMode(mode) {
+      playMode = mode;
+      localStorage.setItem("spotAI_playMode", mode);
+      document.getElementById("modeCarouselBtn").classList.toggle("active-mode", mode === "carousel");
+      document.getElementById("modeStreamBtn").classList.toggle("active-mode", mode === "stream");
+    }
+
+    /* =========================================================
+       2. GITHUB REPO IMAGE DISCOVERY + MANIFEST + LOCAL CACHE
+       ========================================================= */
+    const IMAGE_EXT_RE = /\.(jpe?g|png|webp|gif|avif|svg)$/i;
+    const GH_CACHE_KEY = "spotAI_ghRepoList_v1";
+    const TAG_OVERRIDE_KEY = "spotAI_tagOverrides_v1";
+
+    let repoImages = [];   // Discovered from GitHub repo ./images/
+    let localImages = [];  // Optional extra images selected via iPad picker
+    let tagOverrides = JSON.parse(localStorage.getItem(TAG_OVERRIDE_KEY) || "{}");
+
+    function getAllImages() {
+      return [...repoImages, ...localImages];
+    }
+
+    function toRelativeUrl(repoPath) {
+      const clean = repoPath.replace(/^\.?\//, "");
+      return "./" + clean.split("/").map(encodeURIComponent).join("/");
+    }
+
+    function inferTagsFromPath(repoPath) {
+      const lower = repoPath.toLowerCase();
+      // Matches /ai/ subfolder OR ai/fake/gen keywords in filename
+      const inAiFolder = /(^|\/)(ai|fake|generated)(\/|$)/.test(lower);
+      const inRealFolder = /(^|\/)(real|photos?|human|authentic)(\/|$)/.test(lower);
+      const nameHasAi = /(^|[^a-z])(ai|fake|gen|generated|synth|midjourney|dalle|flux)([^a-z]|$)/.test(lower);
+
+      const isAI = inRealFolder ? false : (inAiFolder || nameHasAi);
+
+      let level = 0;
+      const lvlMatch = lower.match(/(?:level|lvl|lv|l)[\s_-]*([1-5])/);
+      if (lvlMatch) level = parseInt(lvlMatch[1], 10);
+      return { isAI, level };
+    }
+
+    function applyOverrides(item) {
+      const ov = tagOverrides[item.id];
+      if (ov) {
+        if (typeof ov.isAI === "boolean") item.isAI = ov.isAI;
+        if (typeof ov.level === "number") item.level = ov.level;
+      }
+      return item;
+    }
+
+    function detectGitHubRepo() {
+      let owner = REPO_CONFIG.githubOwner.trim();
+      let repo = REPO_CONFIG.githubRepo.trim();
+
+      const host = window.location.hostname;
+      const pathParts = window.location.pathname.split("/").filter(Boolean);
+
+      if (!owner && host.endsWith(".github.io")) {
+        owner = host.replace(/\.github\.io$/i, "");
+      }
+      if (!repo && host.endsWith(".github.io")) {
+        if (pathParts.length > 0 && !/\.[a-z0-9]+$/i.test(pathParts[0])) {
+          repo = pathParts[0]; // Project site: username.github.io/repo-name/
+        } else if (owner) {
+          repo = `${owner}.github.io`; // User/Org root site
+        }
+      }
+      return { owner, repo };
+    }
+
+    async function fetchGitHubDirRecursive(owner, repo, dirPath, depth = 0) {
+      if (depth > 3) return [];
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${dirPath}`;
+      const res = await fetch(apiUrl, { headers: { "Accept": "application/vnd.github.v3+json" } });
+      if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+      const entries = await res.json();
+      if (!Array.isArray(entries)) return [];
+
+      let found = [];
+      for (const entry of entries) {
+        if (entry.type === "file" && IMAGE_EXT_RE.test(entry.name)) {
+          const tags = inferTagsFromPath(entry.path);
+          found.push({
+            id: "repo:" + entry.path,
+            path: entry.path,
+            name: entry.path.replace(/^images\//i, ""),
+            src: toRelativeUrl(entry.path),
+            isAI: tags.isAI,
+            level: tags.level
+          });
+        } else if (entry.type === "dir") {
+          const sub = await fetchGitHubDirRecursive(owner, repo, entry.path, depth + 1);
+          found = found.concat(sub);
+        }
+      }
+      return found;
+    }
+
+    async function syncGitHubRepo(forceRefresh = false) {
+      const badge = document.getElementById("packStatusBadge");
+      const note = document.getElementById("repoStatusNote");
+      const folder = REPO_CONFIG.imageFolder.replace(/^\/+|\/+$/g, "");
+
+      badge.textContent = `🔄 Loading ./${folder}/ from site...`;
+
+      // 1. Check hardcoded manualImages in REPO_CONFIG first
+      if (REPO_CONFIG.manualImages && REPO_CONFIG.manualImages.length > 0) {
+        repoImages = REPO_CONFIG.manualImages.map(m => applyOverrides({
+          id: "repo:" + m.path,
+          path: m.path,
+          name: m.name || m.path,
+          src: toRelativeUrl(m.path),
+          isAI: Boolean(m.isAI),
+          level: Number(m.level) || 0
+        }));
+        finishRepoSync("Loaded from REPO_CONFIG.manualImages");
+        return;
+      }
+
+      // 2. Try ./images/manifest.json (instant, works on private repos & custom domains!)
+      try {
+        const manRes = await fetch(`./${folder}/manifest.json`, { cache: forceRefresh ? "reload" : "no-cache" });
+        if (manRes.ok) {
+          const list = await manRes.json();
+          if (Array.isArray(list) && list.length > 0) {
+            repoImages = list.map(m => {
+              const inferred = inferTagsFromPath(m.path);
+              return applyOverrides({
+                id: "repo:" + m.path,
+                path: m.path,
+                name: m.name || m.path.replace(/^images\//i, ""),
+                src: toRelativeUrl(m.path),
+                isAI: typeof m.isAI === "boolean" ? m.isAI : inferred.isAI,
+                level: typeof m.level === "number" ? m.level : inferred.level
+              });
+            });
+            finishRepoSync(`Loaded ${repoImages.length} images via ./${folder}/manifest.json`);
+            return;
+          }
+        }
+      } catch (_) {}
+
+      // 3. Check cached GitHub API scan (unless forceRefresh clicked)
+      if (!forceRefresh) {
+        try {
+          const cached = JSON.parse(localStorage.getItem(GH_CACHE_KEY) || "null");
+          if (cached && Array.isArray(cached.items) && cached.items.length > 0 && (Date.now() - cached.ts < 30 * 60 * 1000)) {
+            repoImages = cached.items.map(x => applyOverrides({ ...x, src: toRelativeUrl(x.path) }));
+            finishRepoSync(`Loaded ${repoImages.length} cached repo images (tap Re-Sync after pushing new files)`);
+            return;
+          }
+        } catch (_) {}
+      }
+
+      // 4. Auto-discover via GitHub Contents API
+      const { owner, repo } = detectGitHubRepo();
+      if (owner && repo) {
+        try {
+          const discovered = await fetchGitHubDirRecursive(owner, repo, folder);
+          if (discovered.length > 0) {
+            localStorage.setItem(GH_CACHE_KEY, JSON.stringify({ ts: Date.now(), items: discovered }));
+            repoImages = discovered.map(x => applyOverrides(x));
+            finishRepoSync(`Auto-discovered ${repoImages.length} images from github.com/${owner}/${repo}/${folder}`);
+            return;
+          } else {
+            if (note) note.textContent = `Connected to ${owner}/${repo}, but ./${folder}/ has no images yet.`;
+          }
+        } catch (err) {
+          if (note) note.textContent = `Could not auto-list ${owner}/${repo}/${folder} (${err.message}). If your repo is private, commit manifest.json into ./${folder}/manifest.json.`;
+        }
+      } else {
+        if (note) note.textContent = `Running locally or on a custom domain. Set githubOwner/githubRepo in REPO_CONFIG or place manifest.json inside ./${folder}/.`;
+      }
+
+      finishRepoSync("Using built-in demo series until ./images/ is populated");
+    }
+
+    function finishRepoSync(statusMsg) {
+      const note = document.getElementById("repoStatusNote");
+      if (note && statusMsg) note.textContent = statusMsg;
+      updatePackBadge();
+      renderSetupGrid();
+      // Warm browser cache with the first few images
+      getAllImages().slice(0, 10).forEach(img => {
+        const pre = new Image();
+        pre.src = img.src;
+      });
+    }
+
+    function exportManifestJSON() {
+      const all = getAllImages();
+      if (!all.length) {
+        alert("No images loaded yet to export!");
+        return;
+      }
+      const folder = REPO_CONFIG.imageFolder.replace(/^\/+|\/+$/g, "");
+      const payload = all.map(item => ({
+        path: item.path || `${folder}/${item.name}`,
+        name: item.name,
+        isAI: item.isAI,
+        level: item.level
+      }));
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "manifest.json";
+      a.click();
+    }
+
+    // Optional local file picker (for quick testing before pushing to GitHub)
+    function handleFilesSelected(fileList) {
+      if (!fileList || !fileList.length) return;
+      Array.from(fileList).filter(f => f.type.startsWith("image/")).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const relName = file.webkitRelativePath || file.name;
+          const tags = inferTagsFromPath(relName);
+          localImages.push({
+            id: "local:" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+            path: `${REPO_CONFIG.imageFolder}/${file.name}`,
+            name: file.name,
+            src: ev.target.result,
+            isAI: tags.isAI,
+            level: tags.level
+          });
+          updatePackBadge();
+          renderSetupGrid();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function toggleItemAI(id) {
+      const item = getAllImages().find(x => x.id === id);
+      if (!item) return;
+      item.isAI = !item.isAI;
+      tagOverrides[id] = { isAI: item.isAI, level: item.level };
+      localStorage.setItem(TAG_OVERRIDE_KEY, JSON.stringify(tagOverrides));
+      updatePackBadge();
+      renderSetupGrid();
+    }
+
+    function changeItemLevel(id, val) {
+      const item = getAllImages().find(x => x.id === id);
+      if (!item) return;
+      item.level = parseInt(val, 10) || 0;
+      tagOverrides[id] = { isAI: item.isAI, level: item.level };
+      localStorage.setItem(TAG_OVERRIDE_KEY, JSON.stringify(tagOverrides));
+    }
+
+    function updatePackBadge() {
+      const all = getAllImages();
+      const aiCount = all.filter(x => x.isAI).length;
+      const realCount = all.filter(x => !x.isAI).length;
+      const badge = document.getElementById("packStatusBadge");
+
+      if (aiCount >= 1 && realCount >= 3) {
+        badge.textContent = `✅ Repo Images Active (${aiCount} AI • ${realCount} Real)`;
+        badge.style.borderColor = "rgba(16, 185, 129, 0.5)";
+        badge.style.color = "#6ee7b7";
+      } else {
+        badge.textContent = `📦 Demo Series Active • Add photos to ./${REPO_CONFIG.imageFolder}/ in GitHub`;
+        badge.style.borderColor = "rgba(56, 189, 248, 0.35)";
+        badge.style.color = "#38bdf8";
+      }
+
+      const summary = document.getElementById("poolSummaryText");
+      if (summary) {
+        summary.textContent = `Loaded Images: ${all.length} total (${aiCount} 🤖 AI, ${realCount} 📷 Real — 5+ AI & 25+ Real ideal for zero repeats)`;
+      }
+    }
+
+    function renderSetupGrid() {
+      const grid = document.getElementById("setupImgGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      getAllImages().forEach(item => {
+        const card = document.createElement("div");
+        card.className = "img-card";
+        card.innerHTML = `
+          <img src="${item.src}" loading="lazy" alt="" />
+          <div class="img-card-controls">
+            <div class="img-name" title="${item.name}">${item.name}</div>
+            <div class="tag-row">
+              <button class="type-toggle ${item.isAI ? 'ai' : 'real'}" onclick="toggleItemAI('${item.id}')">
+                ${item.isAI ? '🤖 AI' : '📷 REAL'}
+              </button>
+              <select class="lvl-select" onchange="changeItemLevel('${item.id}', this.value)">
+                <option value="0" ${item.level === 0 ? 'selected' : ''}>Any Lv</option>
+                <option value="1" ${item.level === 1 ? 'selected' : ''}>Lv 1</option>
+                <option value="2" ${item.level === 2 ? 'selected' : ''}>Lv 2</option>
+                <option value="3" ${item.level === 3 ? 'selected' : ''}>Lv 3</option>
+                <option value="4" ${item.level === 4 ? 'selected' : ''}>Lv 4</option>
+                <option value="5" ${item.level === 5 ? 'selected' : ''}>Lv 5</option>
+              </select>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openSetup() { document.getElementById("setupModal").classList.add("open"); }
+    function closeSetup() { document.getElementById("setupModal").classList.remove("open"); }
+
+    /* =========================================================
+       3. SERIES BUILDER (1 AI + N-1 Real Photos) & PRELOADER
+       ========================================================= */
+    function makeDemoSVG(level, slotIdx, isAI) {
+      const palettes = [
+        ["#0ea5e9", "#2563eb"],
+        ["#10b981", "#059669"],
+        ["#f59e0b", "#d97706"],
+        ["#8b5cf6", "#6d28d9"],
+        ["#ec4899", "#e11d48"]
+      ];
+      const [c1, c2] = palettes[(level - 1) % palettes.length];
+      const subtitle = isAI ? "Demo AI-Generated Card" : `Demo Real Photo #${slotIdx}`;
+      const cx = 150 + ((slotIdx * 97) % 300);
+
+      const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760">
+        <rect width="600" height="760" fill="#0f172a"/>
+        <rect x="28" y="28" width="544" height="704" rx="30" fill="${c1}" fill-opacity="0.16" stroke="${c1}" stroke-width="3"/>
+        <circle cx="${cx}" cy="265" r="98" fill="${c1}" opacity="0.34"/>
+        <polygon points="95,505 ${240 + (slotIdx * 33) % 140},245 505,505" fill="${c2}" opacity="0.46"/>
+        ${isAI ? `<polygon points="415,205 445,265 385,265" fill="#f43f5e" opacity="${0.85 - level * 0.11}"/>` : ""}
+        <text x="300" y="122" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="26" font-weight="bold">
+          DEMO SERIES • LEVEL ${level}
+        </text>
+        <text x="300" y="585" text-anchor="middle" fill="#e2e8f0" font-family="sans-serif" font-size="21" font-weight="600">
+          ${subtitle}
+        </text>
+      </svg>`;
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
+    function buildRoundSeries(cfg, usedIds) {
+      const all = getAllImages();
+      const aiPool = all.filter(x => x.isAI);
+      const realPool = all.filter(x => !x.isAI);
+      const wantedReal = cfg.seriesCount - 1;
+
+      if (aiPool.length >= 1 && realPool.length >= 2) {
+        const actualRealCount = Math.min(wantedReal, realPool.length);
+
+        const pickItems = (pool, count) => {
+          const exact = shuffleArray(pool.filter(x => x.level === cfg.level && !usedIds.has(x.id)));
+          const auto = shuffleArray(pool.filter(x => x.level === 0 && !usedIds.has(x.id)));
+          const anyUnused = shuffleArray(pool.filter(x => !usedIds.has(x.id)));
+          const fallback = shuffleArray(pool);
+
+          const ordered = [];
+          const seenInRound = new Set();
+          for (const group of [exact, auto, anyUnused, fallback]) {
+            for (const item of group) {
+              if (!seenInRound.has(item.id)) {
+                seenInRound.add(item.id);
+                ordered.push(item);
+                if (ordered.length === count) break;
+              }
+            }
+            if (ordered.length === count) break;
+          }
+          ordered.forEach(x => usedIds.add(x.id));
+          return ordered.map(x => ({ src: x.src, isAI: x.isAI, name: x.name }));
+        };
+
+        const slides = shuffleArray([...pickItems(aiPool, 1), ...pickItems(realPool, actualRealCount)]);
+        // Preload chosen repo images for zero-flicker swiping
+        slides.forEach(s => { const im = new Image(); im.src = s.src; });
+        return slides;
+      }
+
+      const demoCards = [{ src: makeDemoSVG(cfg.level, 0, true), isAI: true, name: "AI Generated" }];
+      for (let r = 1; r <= wantedReal; r++) {
+        demoCards.push({ src: makeDemoSVG(cfg.level, r, false), isAI: false, name: `Real Photo ${r}` });
+      }
+      return shuffleArray(demoCards);
+    }
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /* =========================================================
+       4. CATCHY SYNTH SOUNDTRACK & OPTIONAL REPO MP3
+       ========================================================= */
+    let audioCtx = null;
+    let musicEnabled = true;
+    let bgmTimer = null;
+    let bgmStep = 0;
+    let repoAudioEl = REPO_CONFIG.bgmPath ? new Audio(REPO_CONFIG.bgmPath) : null;
+    if (repoAudioEl) repoAudioEl.loop = true;
+
+    const MELODY_NOTES = [523.25, 659.25, 783.99, 659.25, 587.33, 783.99, 880.00, 783.99,
+                          523.25, 659.25, 783.99, 1046.5, 987.77, 783.99, 659.25, 587.33];
+    const BASS_NOTES   = [130.81, 130.81, 164.81, 196.00, 146.83, 146.83, 174.61, 196.00,
+                          130.81, 130.81, 164.81, 196.00, 196.00, 174.61, 164.81, 146.83];
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function playTone(freq, type, duration, gainVal, slideTo = null) {
+      if (!audioCtx || !musicEnabled) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    function startBackgroundMusic(bpm = 118) {
+      stopBackgroundMusic();
+      if (!musicEnabled) return;
+      ensureAudio();
+
+      if (repoAudioEl) {
+        repoAudioEl.playbackRate = Math.max(0.95, Math.min(1.25, bpm / 120));
+        repoAudioEl.play().catch(() => {});
+        return;
+      }
+
+      const stepMs = (60 / bpm / 2) * 1000;
+      bgmTimer = setInterval(() => {
+        if (!musicEnabled || !audioCtx) return;
+        const idx = bgmStep % 16;
+        playTone(BASS_NOTES[idx], "triangle", 0.18, 0.08);
+        if (idx % 2 === 0 || idx === 11 || idx === 15) playTone(MELODY_NOTES[idx], "square", 0.13, 0.035);
+        if (idx % 4 === 0) playTone(120, "sine", 0.11, 0.14, 38);
+        bgmStep++;
+      }, stepMs);
+    }
+
+    function stopBackgroundMusic() {
+      if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+      if (repoAudioEl) repoAudioEl.pause();
+    }
+
+    function toggleMusic() {
+      ensureAudio();
+      musicEnabled = !musicEnabled;
+      document.getElementById("musicBtn").textContent = musicEnabled ? "🎵 Music: ON" : "🔇 Music: OFF";
+      if (!musicEnabled) stopBackgroundMusic();
+      else if (gameState.inProgress) startBackgroundMusic(LEVELS[gameState.levelIdx].bpm);
+    }
+
+    function sfxSwipe() { playTone(380, "sine", 0.06, 0.045, 540); }
+    function sfxCorrect() {
+      playTone(523.25, "triangle", 0.12, 0.14);
+      setTimeout(() => playTone(659.25, "triangle", 0.12, 0.14), 85);
+      setTimeout(() => playTone(1046.5, "triangle", 0.28, 0.16), 175);
+    }
+    function sfxWrong() {
+      playTone(210, "sawtooth", 0.22, 0.11, 130);
+      setTimeout(() => playTone(155, "sawtooth", 0.3, 0.11, 95), 140);
+    }
+    function sfxTick() { playTone(880, "sine", 0.04, 0.04); }
+
+    /* =========================================================
+       5. SEAMLESS INFINITE CAROUSEL & GAME LOOP
+       ========================================================= */
+    const gameState = {
+      inProgress: false,
+      roundLocked: false,
+      isUserTouching: false,
+      levelIdx: 0,
+      score: 0,
+      slides: [],
+      seenIndices: new Set(),
+      currentSlide: 0,
+      domIndex: 1,
+      timeRemaining: 45,
+      maxTime: 45,
+      slideElapsed: 0,
+      slideDuration: 4.5,
+      rafId: null,
+      lastFrameTs: 0,
+      lastWholeSec: 45,
+      usedIds: new Set(),
+      history: []
+    };
+
+    function renderSlideMarkup(slideObj, logicalIdx, totalCount) {
+      return `
+        <div class="slide" data-logical="${logicalIdx}">
+          <img src="${slideObj.src}" decoding="async" loading="eager" alt="Series Image ${logicalIdx + 1}" />
+          <div class="slide-number-chip">Photo ${logicalIdx + 1} / ${totalCount}</div>
+          <div class="series-ratio-chip">1 AI in ${totalCount}</div>
+          <div class="tap-hint-chip">👆 Tap if THIS is the AI Fake!</div>
+        </div>
+      `;
+    }
+
+    function normalizeCloneSnap() {
+      const N = gameState.slides.length;
+      if (!N) return;
+      const track = document.getElementById("carouselTrack");
+      if (gameState.domIndex === 0) {
+        gameState.domIndex = N;
+        track.style.transition = "none";
+        track.style.transform = `translate3d(${-gameState.domIndex * 100}%, 0, 0)`;
+        void track.offsetWidth;
+      } else if (gameState.domIndex === N + 1) {
+        gameState.domIndex = 1;
+        track.style.transition = "none";
+        track.style.transform = `translate3d(${-gameState.domIndex * 100}%, 0, 0)`;
+        void track.offsetWidth;
+      }
+    }
+
+    function syncSlideIndicators() {
+      const N = gameState.slides.length;
+      document.querySelectorAll("#dotsContainer .dot").forEach((d, i) => {
+        d.classList.toggle("active", i === gameState.currentSlide);
+        d.classList.toggle("seen", gameState.seenIndices.has(i));
+      });
+      document.getElementById("slideCounterText").textContent =
+        `Photo ${gameState.currentSlide + 1} of ${N} • ♾️ Infinite Loop (${gameState.seenIndices.size}/${N} viewed)`;
+    }
+
+    function stepInfinite(delta) {
+      const N = gameState.slides.length;
+      if (!N) return;
+      normalizeCloneSnap();
+      const track = document.getElementById("carouselTrack");
+      gameState.domIndex += delta;
+      gameState.currentSlide = ((gameState.domIndex - 1) % N + N) % N;
+      gameState.seenIndices.add(gameState.currentSlide);
+      track.style.transition = "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)";
+      track.style.transform = `translate3d(${-gameState.domIndex * 100}%, 0, 0)`;
+      syncSlideIndicators();
+    }
+
+    function goToSlide(logicalIdx, animate = true) {
+      const N = gameState.slides.length;
+      if (!N) return;
+      normalizeCloneSnap();
+      const track = document.getElementById("carouselTrack");
+      gameState.currentSlide = ((logicalIdx % N) + N) % N;
+      gameState.domIndex = gameState.currentSlide + 1;
+      gameState.seenIndices.add(gameState.currentSlide);
+      track.style.transition = animate ? "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)" : "none";
+      track.style.transform = `translate3d(${-gameState.domIndex * 100}%, 0, 0)`;
+      syncSlideIndicators();
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function startGame() {
+      ensureAudio();
+      gameState.inProgress = true;
+      gameState.levelIdx = 0;
+      gameState.score = 0;
+      gameState.usedIds = new Set();
+      gameState.history = [];
+      document.getElementById("setupBtn").style.display = "none";
+      showScreen("gameScreen");
+      loadLevel(0);
+    }
+
+    function loadLevel(idx) {
+      const cfg = LEVELS[idx];
+      const levelSeconds = getLevelTime(cfg);
+
+      gameState.levelIdx = idx;
+      gameState.roundLocked = false;
+      gameState.slides = buildRoundSeries(cfg, gameState.usedIds);
+      gameState.currentSlide = 0;
+      gameState.domIndex = 1;
+      gameState.seenIndices = new Set([0]);
+      gameState.maxTime = levelSeconds;
+      gameState.timeRemaining = levelSeconds;
+      gameState.lastWholeSec = levelSeconds;
+      gameState.slideElapsed = 0;
+
+      const N = gameState.slides.length;
+      gameState.slideDuration = playMode === "stream"
+        ? Math.max(1.2, cfg.slideInterval * 0.65)
+        : cfg.slideInterval;
+
+      document.getElementById("levelLabel").textContent = `${cfg.title} (${idx + 1}/5)`;
+      document.getElementById("scoreLabel").textContent = `${gameState.score} PTS`;
+      document.getElementById("feedbackOverlay").classList.remove("show");
+
+      document.getElementById("stagePromptText").textContent =
+        playMode === "stream"
+          ? `⚡ Infinite Stream (${N - 1} Real, 1 AI) • 👆 Tap immediately when AI appears!`
+          : `♾️ Infinite Swipe (${N - 1} Real, 1 AI) • ↔️ Swipe endlessly & 👆 Tap the AI!`;
+
+      const track = document.getElementById("carouselTrack");
+      const cloneLast = renderSlideMarkup(gameState.slides[N - 1], N - 1, N);
+      const middleSlides = gameState.slides.map((s, i) => renderSlideMarkup(s, i, N)).join("");
+      const cloneFirst = renderSlideMarkup(gameState.slides[0], 0, N);
+      track.innerHTML = cloneLast + middleSlides + cloneFirst;
+
+      document.getElementById("dotsContainer").innerHTML = gameState.slides.map((_, i) =>
+        `<div class="dot ${i === 0 ? 'active seen' : ''}" onclick="onDotTap(${i})"></div>`
+      ).join("");
+
+      const hideNav = playMode === "stream";
+      document.getElementById("prevBtn").style.display = hideNav ? "none" : "flex";
+      document.getElementById("nextBtn").style.display = hideNav ? "none" : "flex";
+
+      goToSlide(0, false);
+      updateTimerUI();
+      startBackgroundMusic(cfg.bpm);
+
+      cancelAnimationFrame(gameState.rafId);
+      gameState.lastFrameTs = performance.now();
+      gameState.rafId = requestAnimationFrame(tickLoop);
+    }
+
+    function onDotTap(i) {
+      if (gameState.roundLocked || playMode === "stream") return;
+      gameState.slideElapsed = 0;
+      sfxSwipe();
+      goToSlide(i, true);
+    }
+
+    function stepSlide(delta) {
+      if (gameState.roundLocked || playMode === "stream") return;
+      gameState.slideElapsed = 0;
+      sfxSwipe();
+      stepInfinite(delta);
+    }
+
+    function tickLoop(now) {
+      if (gameState.roundLocked || !gameState.inProgress) return;
+      const dt = Math.min(0.1, (now - gameState.lastFrameTs) / 1000);
+      gameState.lastFrameTs = now;
+
+      gameState.timeRemaining = Math.max(0, gameState.timeRemaining - dt);
+      updateTimerUI();
+
+      if (!gameState.isUserTouching || playMode === "stream") {
+        gameState.slideElapsed += dt;
+        const pacePct = Math.min(100, (gameState.slideElapsed / gameState.slideDuration) * 100);
+        document.getElementById("slidePaceBar").style.width = `${pacePct}%`;
+
+        if (gameState.slideElapsed >= gameState.slideDuration) {
+          gameState.slideElapsed = 0;
+          stepInfinite(1);
+        }
+      }
+
+      const ceilSec = Math.ceil(gameState.timeRemaining);
+      if (ceilSec <= 5 && ceilSec > 0 && ceilSec !== gameState.lastWholeSec) {
+        gameState.lastWholeSec = ceilSec;
+        sfxTick();
+      }
+
+      if (gameState.timeRemaining <= 0) {
+        resolveRound(-1);
+        return;
+      }
+      gameState.rafId = requestAnimationFrame(tickLoop);
+    }
+
+    function updateTimerUI() {
+      const pct = (gameState.timeRemaining / gameState.maxTime) * 100;
+      const fill = document.getElementById("timerFill");
+      const txt = document.getElementById("timerText");
+
+      fill.style.width = `${pct}%`;
+      txt.textContent = `${gameState.timeRemaining.toFixed(1)}s`;
+
+      fill.classList.remove("warn", "danger");
+      txt.classList.remove("danger");
+      if (gameState.timeRemaining <= 5.0) {
+        fill.classList.add("danger");
+        txt.classList.add("danger");
+      } else if (pct <= 40) {
+        fill.classList.add("warn");
+      }
+    }
+
+    function resolveRound(tappedIdx) {
+      if (gameState.roundLocked) return;
+      gameState.roundLocked = true;
+      cancelAnimationFrame(gameState.rafId);
+      document.getElementById("slidePaceBar").style.width = "0%";
+
+      const cfg = LEVELS[gameState.levelIdx];
+      const aiIdx = gameState.slides.findIndex(s => s.isAI);
+      const isCorrect = tappedIdx === aiIdx;
+
+      let earned = 0;
+      if (isCorrect) {
+        const speedBonus = Math.round((gameState.timeRemaining / gameState.maxTime) * 120);
+        earned = cfg.basePoints + speedBonus;
+        gameState.score += earned;
+        sfxCorrect();
+        burstConfetti();
+      } else {
+        sfxWrong();
+        goToSlide(aiIdx, true);
+      }
+
+      document.getElementById("scoreLabel").textContent = `${gameState.score} PTS`;
+
+      gameState.history.push({
+        level: cfg.level,
+        seriesLen: gameState.slides.length,
+        correct: isCorrect,
+        timeout: tappedIdx === -1,
+        points: earned
+      });
+
+      const card = document.getElementById("feedbackCard");
+      const title = document.getElementById("feedbackTitle");
+      const detail = document.getElementById("feedbackDetail");
+      const strip = document.getElementById("revealStrip");
+      const nextBtn = document.getElementById("nextRoundBtn");
+
+      card.className = "feedback-card " + (isCorrect ? "win" : "lose");
+      if (isCorrect) {
+        title.textContent = `✅ Nailed It! Photo #${aiIdx + 1} Was AI!`;
+        detail.textContent = `+${cfg.basePoints} Base + ${earned - cfg.basePoints} Speed Bonus = +${earned} PTS`;
+      } else if (tappedIdx === -1) {
+        title.textContent = "⏰ Time's Up!";
+        detail.textContent = `Photo #${aiIdx + 1} (out of ${gameState.slides.length}) was the hidden AI fake.`;
+      } else {
+        title.textContent = `❌ Photo #${tappedIdx + 1} Is a Real Photo!`;
+        detail.textContent = `Photo #${aiIdx + 1} was the hidden AI image in this series.`;
+      }
+
+      strip.innerHTML = gameState.slides.map((s, i) => `
+        <div class="reveal-thumb ${s.isAI ? 'is-ai' : ''} ${(!s.isAI && i === tappedIdx) ? 'picked-wrong' : ''}" onclick="goToSlide(${i}, true)">
+          <img src="${s.src}" alt="" />
+          <div class="reveal-tag">${s.isAI ? '🤖 AI' : '📷 #' + (i + 1)}</div>
+        </div>
+      `).join("");
+
+      nextBtn.textContent = gameState.levelIdx < 4
+        ? `Level ${gameState.levelIdx + 2} (${LEVELS[gameState.levelIdx + 1].seriesCount} Photos) →`
+        : "See Final Score 🏆";
+      document.getElementById("feedbackOverlay").classList.add("show");
+    }
+
+    function nextLevel() {
+      if (gameState.levelIdx + 1 < LEVELS.length) loadLevel(gameState.levelIdx + 1);
+      else finishGame();
+    }
+
+    function finishGame() {
+      gameState.inProgress = false;
+      stopBackgroundMusic();
+      document.getElementById("setupBtn").style.display = "inline-flex";
+
+      const prevBest = parseInt(localStorage.getItem("spotAI_highScore") || "0", 10);
+      if (gameState.score > prevBest) {
+        localStorage.setItem("spotAI_highScore", String(gameState.score));
+        burstConfetti();
+      }
+      refreshHighScoreUI();
+
+      const correctCount = gameState.history.filter(h => h.correct).length;
+      const ranks = [
+        "🤖 Tricked by the Series!",
+        "🔍 Rookie Photo Spotter",
+        "📸 Keen Series Scanner",
+        "🕵️‍♂️ Sharp-Eyed Detective",
+        "⚡ Master Series Inspector",
+        "👑 Unfoolable AI Hunter!"
+      ];
+
+      document.getElementById("rankBadge").textContent = ranks[correctCount];
+      document.getElementById("resultHeadline").textContent = `Spotted ${correctCount} / 5 Hidden AI Photos!`;
+      document.getElementById("finalScoreVal").textContent = gameState.score;
+
+      document.getElementById("breakdownList").innerHTML = gameState.history.map(h => `
+        <div class="breakdown-row">
+          <span><strong>Lv ${h.level}</strong> (1 AI in ${h.seriesLen}) • ${h.correct ? '✅ Spotted' : (h.timeout ? '⏰ Missed' : '❌ Real Picked')}</span>
+          <span style="font-weight:800; color:${h.correct ? '#6ee7b7' : '#94a3b8'};">+${h.points} pts</span>
+        </div>
+      `).join("");
+
+      showScreen("resultScreen");
+    }
+
+    function refreshHighScoreUI() {
+      const best = parseInt(localStorage.getItem("spotAI_highScore") || "0", 10);
+      document.getElementById("highScoreBox").textContent = `🏆 Booth High Score: ${best} pts`;
+    }
+
+    function resetHighScore() {
+      localStorage.setItem("spotAI_highScore", "0");
+      refreshHighScoreUI();
+      alert("Booth High Score reset to 0!");
+    }
+
+    /* =========================================================
+       6. INFINITE TOUCH SWIPE + TAP HANDLER
+       ========================================================= */
+    (function setupCarouselGestures() {
+      const shell = document.getElementById("carouselShell");
+      const track = document.getElementById("carouselTrack");
+
+      track.addEventListener("transitionend", () => normalizeCloneSnap());
+
+      let active = false;
+      let startX = 0;
+      let startY = 0;
+      let lastX = 0;
+      let startTs = 0;
+      let dragged = false;
+      let usingTouch = false;
+
+      function onStart(x, y, target) {
+        if (gameState.roundLocked || !gameState.inProgress) return;
+        if (target.closest("button") || target.closest(".feedback-overlay")) return;
+        normalizeCloneSnap();
+        active = true;
+        gameState.isUserTouching = true;
+        dragged = false;
+        startX = lastX = x;
+        startY = y;
+        startTs = performance.now();
+        if (playMode === "carousel") track.style.transition = "none";
+      }
+
+      function onMove(x, y, ev) {
+        if (!active) return;
+        const dx = x - startX;
+        const dy = y - startY;
+        if (Math.abs(dx) > 10 || Math.abs(dy) > 10) dragged = true;
+        if (ev && ev.cancelable) ev.preventDefault();
+        lastX = x;
+
+        if (playMode === "stream") return;
+
+        const width = shell.clientWidth || 1;
+        const clampedDx = Math.max(-width * 0.98, Math.min(width * 0.98, dx));
+        const pctOffset = (-gameState.domIndex * 100) + (clampedDx / width) * 100;
+        track.style.transform = `translate3d(${pctOffset}%, 0, 0)`;
+      }
+
+      function onEnd() {
+        if (!active) return;
+        active = false;
+        gameState.isUserTouching = false;
+        const dx = lastX - startX;
+        const elapsed = performance.now() - startTs;
+
+        if (!dragged && elapsed < 450) {
+          goToSlide(gameState.currentSlide, false);
+          resolveRound(gameState.currentSlide);
+          return;
+        }
+
+        if (playMode === "stream") return;
+
+        gameState.slideElapsed = 0;
+        if (dx < -45 || (dx < -20 && elapsed < 220)) {
+          sfxSwipe();
+          stepInfinite(1);
+        } else if (dx > 45 || (dx > 20 && elapsed < 220)) {
+          sfxSwipe();
+          stepInfinite(-1);
+        } else {
+          track.style.transition = "transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)";
+          track.style.transform = `translate3d(${-gameState.domIndex * 100}%, 0, 0)`;
+        }
+      }
+
+      shell.addEventListener("touchstart", (e) => {
+        usingTouch = true;
+        onStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
+      }, { passive: true });
+
+      shell.addEventListener("touchmove", (e) => {
+        onMove(e.touches[0].clientX, e.touches[0].clientY, e);
+      }, { passive: false });
+
+      shell.addEventListener("touchend", () => onEnd());
+      shell.addEventListener("touchcancel", () => onEnd());
+
+      shell.addEventListener("mousedown", (e) => {
+        if (usingTouch) return;
+        onStart(e.clientX, e.clientY, e.target);
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (usingTouch || !active) return;
+        onMove(e.clientX, e.clientY, null);
+      });
+      window.addEventListener("mouseup", () => {
+        if (usingTouch) return;
+        onEnd();
+      });
+    })();
+
+    /* =========================================================
+       7. CELEBRATION CONFETTI
+       ========================================================= */
+    const fxCanvas = document.getElementById("fxCanvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    let particles = [];
+
+    function resizeFx() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeFx);
+    resizeFx();
+
+    function burstConfetti() {
+      const colors = ["#38bdf8", "#f43f5e", "#10b981", "#fde047", "#a855f7"];
+      for (let i = 0; i < 55; i++) {
+        particles.push({
+          x: window.innerWidth / 2,
+          y: window.innerHeight * 0.42,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.85) * 14,
+          size: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        });
+      }
+      if (particles.length <= 55) requestAnimationFrame(stepConfetti);
+    }
+
+    function stepConfetti() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35;
+        p.life -= 0.018;
+        fxCtx.globalAlpha = Math.max(0, p.life);
+        fxCtx.fillStyle = p.color;
+        fxCtx.fillRect(p.x, p.y, p.size, p.size);
+      });
+      fxCtx.globalAlpha = 1;
+      particles = particles.filter(p => p.life > 0);
+      if (particles.length > 0) requestAnimationFrame(stepConfetti);
+    }
+
+    /* Boot */
+    setTimeMultiplier(timeMultiplier);
+    setPlayMode(playMode);
+    refreshHighScoreUI();
+    syncGitHubRepo(false);
+  </script>
+</body>
+</html>
